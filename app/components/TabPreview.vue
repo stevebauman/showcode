@@ -246,27 +246,20 @@
             </div>
         </section>
 
-        <section class="inspector-section inspector-sliders border-ui-line">
+        <section class="inspector-section border-ui-line">
             <h3>Effects &amp; spacing</h3>
             <div class="inspector-field">
-                <Label class="flex items-center space-x-2">
-                    <div>Border Radius</div>
-
-                    <span
-                        class="text-xs whitespace-nowrap text-zinc-400 tabular-nums dark:text-zinc-500"
-                    >
-                        {{ localSettings.borderRadius }} px
-                    </span>
-                </Label>
+                <Label :for="`${id}-borderRadius`">Border Radius</Label>
 
                 <div class="flex items-center gap-1">
-                    <Slider
-                        class="min-w-0 flex-1"
+                    <InspectorNumberField
+                        :id="`${id}-borderRadius`"
+                        :icon="SquareRoundCornerIcon"
+                        unit="px"
                         :max="40"
-                        :step="1"
-                        :model-value="[localSettings.borderRadius]"
-                        @update:model-value="localSettings.borderRadius = $event[0]"
+                        :model-value="localSettings.borderRadius"
                         :disabled="sceneSelected || !localSettings.borderRadiusLocked"
+                        @update:model-value="updateCornerRadius('topLeft', $event)"
                     />
 
                     <ButtonLock
@@ -310,144 +303,115 @@
             </div>
 
             <div class="inspector-field" :class="sceneLockedClasses">
-                <Label class="flex items-center space-x-2">
-                    <div>Opacity</div>
+                <Label :for="`${id}-opacity`">Opacity</Label>
 
-                    <span
-                        class="text-xs whitespace-nowrap text-zinc-400 tabular-nums dark:text-zinc-500"
-                    >
-                        {{ Math.round(localSettings.themeOpacity * 100) }}%
-                    </span>
-                </Label>
-
-                <div class="flex items-center gap-1">
-                    <Slider
-                        class="min-w-0 flex-1"
-                        :max="1"
-                        :step="0.01"
-                        :disabled="sceneSelected"
-                        :model-value="[localSettings.themeOpacity]"
-                        @update:model-value="localSettings.themeOpacity = $event[0]"
-                    />
-
-                    <div class="size-6 shrink-0" />
-                </div>
+                <InspectorNumberField
+                    :id="`${id}-opacity`"
+                    :icon="ContrastIcon"
+                    unit="%"
+                    :max="100"
+                    :disabled="sceneSelected"
+                    :model-value="Math.round(localSettings.themeOpacity * 100)"
+                    @update:model-value="localSettings.themeOpacity = $event / 100"
+                />
             </div>
 
-            <div class="inspector-field transition-opacity" :class="sceneLockedClasses">
-                <Label class="flex items-center space-x-2">
-                    <div>Scale</div>
+            <div class="inspector-field" :class="sceneLockedClasses">
+                <Label :for="`${id}-scale`">Scale</Label>
 
-                    <span
-                        class="text-xs whitespace-nowrap text-zinc-400 tabular-nums dark:text-zinc-500"
-                    >
-                        {{ Math.round(localSettings.scale * 100) }}%
-                    </span>
-                </Label>
-
-                <div class="flex items-center gap-1">
-                    <Slider
-                        class="min-w-0 flex-1"
-                        :max="4"
-                        :step="0.01"
-                        :disabled="sceneSelected"
-                        :model-value="[localSettings.scale]"
-                        @update:model-value="localSettings.scale = $event[0]"
-                    />
-
-                    <div class="size-6 shrink-0" />
-                </div>
+                <InspectorNumberField
+                    :id="`${id}-scale`"
+                    :icon="ScalingIcon"
+                    unit="%"
+                    :max="400"
+                    :disabled="sceneSelected"
+                    :model-value="Math.round(localSettings.scale * 100)"
+                    @update:model-value="localSettings.scale = $event / 100"
+                />
             </div>
 
-            <div class="inspector-field">
-                <Label class="flex items-center space-x-2">
-                    <div>Window Padding</div>
-
-                    <span
-                        class="text-xs whitespace-nowrap text-zinc-400 tabular-nums dark:text-zinc-500"
-                    >
-                        {{ localSettings.padding }} px
+            <fieldset class="min-w-0">
+                <legend class="sr-only">Window Padding</legend>
+                <div class="mb-1 flex items-center justify-between">
+                    <span aria-hidden="true" class="text-ui-muted text-xs font-medium">
+                        Window Padding
                     </span>
-                </Label>
-
-                <div class="flex items-center gap-1">
-                    <Slider
-                        class="min-w-0 flex-1"
-                        :max="60"
-                        :step="1"
-                        :model-value="[localSettings.padding]"
-                        @update:model-value="localSettings.padding = $event[0]"
-                        :disabled="!localSettings.paddingLocked"
-                    />
-
-                    <ButtonLock
-                        variant="ghost"
-                        class="h-auto rounded-full p-1"
-                        :locked="localSettings.paddingLocked"
-                        :aria-label="
-                            localSettings.paddingLocked ? 'Unlock Padding' : 'Lock Padding'
-                        "
-                        @click="localSettings.paddingLocked = !localSettings.paddingLocked"
-                        v-tooltip="
-                            localSettings.paddingLocked ? 'Unlock All Sides' : 'Lock All Sides'
-                        "
-                    />
-
-                    <PopoverSettings
-                        title="Padding Properties"
-                        tooltip="Configure Padding"
-                        @reset="
-                            localSettings.padding = settingsDefaults.padding;
-                            localSettings.paddingTop = settingsDefaults.paddingTop;
-                            localSettings.paddingBottom = settingsDefaults.paddingBottom;
-                            localSettings.paddingLeft = settingsDefaults.paddingLeft;
-                            localSettings.paddingRight = settingsDefaults.paddingRight;
-                        "
+                    <div class="flex items-center gap-1">
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Reset window padding"
+                            v-tooltip="'Reset window padding'"
+                            @click="resetPadding"
+                        >
+                            <RotateCcwIcon />
+                        </Button>
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label="Edit individual padding sides"
+                            :aria-pressed="individualPadding"
+                            :class="{ 'bg-ui-selected': individualPadding }"
+                            v-tooltip="
+                                individualPadding
+                                    ? 'Show horizontal and vertical padding'
+                                    : 'Edit individual padding sides'
+                            "
+                            @click="individualPadding = !individualPadding"
+                        >
+                            <ScanIcon />
+                        </Button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div
+                        v-for="field in individualPadding ? paddingSides : paddingAxes"
+                        :key="field.label"
+                        class="min-w-0"
                     >
-                        <InputMargin
-                            inset
-                            linkable
-                            :linked="localSettings.paddingLocked"
-                            :margin-top="
-                                localSettings.paddingLocked
-                                    ? localSettings.padding
-                                    : localSettings.paddingTop
-                            "
-                            :margin-bottom="
-                                localSettings.paddingLocked
-                                    ? localSettings.padding
-                                    : localSettings.paddingBottom
-                            "
-                            :margin-left="
-                                localSettings.paddingLocked
-                                    ? localSettings.padding
-                                    : localSettings.paddingLeft
-                            "
-                            :margin-right="
-                                localSettings.paddingLocked
-                                    ? localSettings.padding
-                                    : localSettings.paddingRight
-                            "
-                            @update:margin-top="updatePadding('paddingTop', $event)"
-                            @update:margin-bottom="updatePadding('paddingBottom', $event)"
-                            @update:margin-left="updatePadding('paddingLeft', $event)"
-                            @update:margin-right="updatePadding('paddingRight', $event)"
-                            @update:linked="localSettings.paddingLocked = $event"
+                        <Label
+                            :for="`${id}-padding-${field.label}`"
+                            class="text-ui-muted mb-1 block text-[11px]"
+                        >
+                            {{ field.label }}
+                        </Label>
+                        <InspectorNumberField
+                            :id="`${id}-padding-${field.label}`"
+                            :icon="field.icon"
+                            unit="px"
+                            :model-value="paddingValue(field.sides)"
+                            :drag-start-value="Number(padding[field.sides[0]])"
+                            @update:model-value="updatePadding(field.sides, $event)"
                         />
-                    </PopoverSettings>
+                    </div>
                 </div>
-            </div>
+            </fieldset>
         </section>
     </div>
 </template>
 
 <script setup>
-import { AlignVerticalSpaceBetweenIcon, TypeIcon } from 'lucide-vue-next';
+import {
+    AlignVerticalSpaceBetweenIcon,
+    ContrastIcon,
+    MoveHorizontalIcon,
+    MoveVerticalIcon,
+    PanelTopIcon,
+    PanelBottomIcon,
+    PanelLeftIcon,
+    PanelRightIcon,
+    RotateCcwIcon,
+    ScanIcon,
+    ScalingIcon,
+    SquareRoundCornerIcon,
+    TypeIcon,
+} from 'lucide-vue-next';
 
+import { windowPadding } from '@/lib/windowPadding';
 import useFonts from '@/composables/useFonts';
 import useSettings from '@/composables/useSettings';
 import { cn, formControlGroupFocusClasses } from '@/lib/utils';
-import { computed, reactive, unref, watch, useId } from 'vue';
+import { computed, reactive, ref, unref, watch, useId } from 'vue';
 
 const props = defineProps({
     blocks: { type: Array, required: true },
@@ -496,17 +460,39 @@ function updateCornerRadius(corner, value) {
     localSettings[property] = value;
 }
 
-function updatePadding(side, value) {
-    if (localSettings.paddingLocked) {
-        localSettings.padding = value;
-        localSettings.paddingTop = value;
-        localSettings.paddingRight = value;
-        localSettings.paddingBottom = value;
-        localSettings.paddingLeft = value;
-        return;
-    }
+const individualPadding = ref(false);
+const padding = computed(() => windowPadding(localSettings));
+const paddingAxes = [
+    { label: 'Horizontal', icon: MoveHorizontalIcon, sides: ['left', 'right'] },
+    { label: 'Vertical', icon: MoveVerticalIcon, sides: ['top', 'bottom'] },
+];
+const paddingSides = [
+    { label: 'Top', icon: PanelTopIcon, sides: ['top'] },
+    { label: 'Right', icon: PanelRightIcon, sides: ['right'] },
+    { label: 'Bottom', icon: PanelBottomIcon, sides: ['bottom'] },
+    { label: 'Left', icon: PanelLeftIcon, sides: ['left'] },
+];
 
-    localSettings[side] = value;
+function paddingValue(sides) {
+    const value = Number(padding.value[sides[0]]);
+    return sides.every((side) => Number(padding.value[side]) === value) ? value : '';
+}
+
+function updatePadding(sides, value) {
+    const next = { ...padding.value };
+    for (const side of sides) next[side] = value;
+
+    Object.assign(localSettings, {
+        paddingLocked: false,
+        paddingTop: next.top,
+        paddingRight: next.right,
+        paddingBottom: next.bottom,
+        paddingLeft: next.left,
+    });
+}
+
+function resetPadding() {
+    updatePadding(['top', 'right', 'bottom', 'left'], settingsDefaults.padding);
 }
 
 watch(localSettings, (value) => emit('update', value), { deep: true });
@@ -555,20 +541,5 @@ watch(localSettings, (value) => emit('update', value), { deep: true });
 
 .inspector-toggles .inspector-field > :last-child {
     width: auto;
-}
-
-.inspector-sliders .inspector-field {
-    min-height: 28px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-}
-
-.inspector-sliders .inspector-field > :last-child {
-    width: 100%;
-}
-
-.inspector-sliders :deep(label) {
-    justify-content: space-between;
 }
 </style>

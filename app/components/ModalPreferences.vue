@@ -293,6 +293,7 @@
                                             <InputAddon :icon="MoveHorizontalIcon" class="w-20">
                                                 <Input
                                                     aria-label="Horizontal fit padding"
+                                                    type="number"
                                                     v-model="
                                                         preferences.previewLockToWindowPaddingX
                                                     "
@@ -304,6 +305,7 @@
                                             <InputAddon :icon="MoveVerticalIcon" class="w-20">
                                                 <Input
                                                     aria-label="Vertical fit padding"
+                                                    type="number"
                                                     v-model="
                                                         preferences.previewLockToWindowPaddingY
                                                     "

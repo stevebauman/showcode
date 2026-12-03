@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mount } from '@vue/test-utils';
 import TabPreview from '~/components/TabPreview.vue';
-import InputMargin from '~/components/InputMargin.vue';
 import InputCornerRadius from '~/components/InputCornerRadius.vue';
 import useSettings from '~/composables/useSettings';
 import { SCENE_BROWSERBASE } from '~/data/scenes';
@@ -43,7 +42,6 @@ function mountPreview(settingsOverrides = {}) {
                 SelectItem: passthroughStub,
                 SelectTrigger: passthroughStub,
                 SelectValue: passthroughStub,
-                Slider: passthroughStub,
                 Toggle: passthroughStub,
                 ToggleBorder: passthroughStub,
                 ToggleHeader: passthroughStub,
@@ -62,7 +60,7 @@ function fieldClasses(wrapper, label) {
 }
 
 describe('TabPreview', () => {
-    it('resets every padding side, including the right side', () => {
+    it('resets every padding side, including the right side', async () => {
         const { settings, settingsDefaults } = useSettings({
             paddingLocked: false,
             paddingTop: 20,
@@ -72,23 +70,10 @@ describe('TabPreview', () => {
         });
         const wrapper = mount(TabPreview, {
             props: { blocks: [], themes: ['github-dark'], settings },
-            global: {
-                directives: { tooltip: {} },
-                stubs: {
-                    PopoverSettings: {
-                        name: 'PopoverSettings',
-                        props: ['title'],
-                        emits: ['reset'],
-                        template: '<section><slot /></section>',
-                    },
-                },
-            },
+            global: { directives: { tooltip: {} } },
         });
 
-        wrapper
-            .findAllComponents({ name: 'PopoverSettings' })
-            .find((popover) => popover.props('title') === 'Padding Properties')
-            .vm.$emit('reset');
+        await wrapper.get('button[aria-label="Reset window padding"]').trigger('click');
 
         expect(settings.paddingTop).toBe(settingsDefaults.paddingTop);
         expect(settings.paddingRight).toBe(settingsDefaults.paddingRight);
@@ -97,7 +82,7 @@ describe('TabPreview', () => {
         wrapper.unmount();
     });
 
-    it('keeps linked edits consistent when padding and corners are unlinked', async () => {
+    it('keeps linked corner edits consistent when corners are unlinked', async () => {
         const { settings } = useSettings();
         const wrapper = mount(TabPreview, {
             props: { blocks: [], themes: ['github-dark'], settings },
@@ -106,26 +91,6 @@ describe('TabPreview', () => {
                 stubs: { PopoverSettings: passthroughStub },
             },
         });
-        const padding = wrapper
-            .findAllComponents(InputMargin)
-            .find((input) => input.props('inset'));
-
-        padding.vm.$emit('update:margin-right', 28);
-        padding.vm.$emit('update:linked', false);
-        await wrapper.vm.$nextTick();
-
-        expect(settings.padding).toBe(28);
-        expect([
-            settings.paddingTop,
-            settings.paddingRight,
-            settings.paddingBottom,
-            settings.paddingLeft,
-        ]).toEqual([28, 28, 28, 28]);
-
-        padding.vm.$emit('update:margin-right', 32);
-        expect(settings.paddingLeft).toBe(28);
-        expect(settings.paddingRight).toBe(32);
-
         const corners = wrapper.getComponent(InputCornerRadius);
         corners.vm.$emit('change', 'topLeft', 24);
         corners.vm.$emit('update:linked', false);
@@ -161,6 +126,11 @@ describe('TabPreview', () => {
             'Shadow',
             'Shine',
             'Social Badge',
+            'Border Radius',
+            'Opacity',
+            'Scale',
+            'Horizontal',
+            'Vertical',
         ]) {
             const label = wrapper.findAll('label').find((label) => label.text() === name);
             const target = wrapper.get(`[id="${label.attributes('for')}"]`);
@@ -168,6 +138,93 @@ describe('TabPreview', () => {
             expect(['INPUT', 'BUTTON']).toContain(target.element.tagName);
         }
 
+        wrapper.unmount();
+    });
+
+    it('adjusts opacity by typing or dragging and bounds typed scale on blur', async () => {
+        const { settings } = useSettings();
+        const wrapper = mount(TabPreview, {
+            props: { blocks: [], themes: ['github-dark'], settings },
+            global: { directives: { tooltip: {} } },
+        });
+
+        const opacity = wrapper.get('input[id$="-opacity"]');
+        await opacity.setValue('35');
+        expect(settings.themeOpacity).toBe(0.35);
+        expect(wrapper.find('[role="slider"]').exists()).toBe(false);
+        const handle = opacity.element.nextElementSibling;
+        handle.dispatchEvent(
+            new PointerEvent('pointerdown', { pointerId: 1, button: 0, clientX: 15 })
+        );
+        handle.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 30 }));
+        handle.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
+        await wrapper.vm.$nextTick();
+        expect(settings.themeOpacity).toBe(0.4);
+
+        const scale = wrapper.get('input[id$="-scale"]');
+        await scale.setValue('125');
+        expect(settings.scale).toBe(1.25);
+        await scale.setValue('');
+        await scale.trigger('blur');
+        expect(scale.element.value).toBe('125');
+        await scale.setValue('450');
+        await scale.trigger('blur');
+        expect(settings.scale).toBe(4);
+        expect(scale.element.value).toBe('400');
+        wrapper.unmount();
+    });
+
+    it('edits padding by axis or side without overwriting the other insets', async () => {
+        const { settings } = useSettings({ padding: 32, paddingLocked: true, showHeader: true });
+        const wrapper = mount(TabPreview, {
+            props: { blocks: [], themes: ['github-dark'], settings },
+            global: { directives: { tooltip: {} } },
+        });
+
+        const horizontal = wrapper.get('input[id$="-padding-Horizontal"]');
+        const vertical = wrapper.get('input[id$="-padding-Vertical"]');
+        expect(horizontal.element.value).toBe('32');
+        expect(vertical.attributes('placeholder')).toBe('Mixed');
+        await horizontal.setValue('40');
+        expect([settings.paddingLeft, settings.paddingRight]).toEqual([40, 40]);
+        expect([settings.paddingTop, settings.paddingBottom]).toEqual([16, 32]);
+
+        await vertical.setValue('20');
+        const toggle = wrapper.get('button[aria-label="Edit individual padding sides"]');
+        await toggle.trigger('click');
+        await wrapper.get('input[id$="-padding-Left"]').setValue('31');
+        expect([
+            settings.paddingTop,
+            settings.paddingRight,
+            settings.paddingBottom,
+            settings.paddingLeft,
+        ]).toEqual([20, 40, 20, 31]);
+        await toggle.trigger('click');
+        const mixed = wrapper.get('input[id$="-padding-Horizontal"]');
+        expect(mixed.element.value).toBe('');
+        expect(mixed.attributes('placeholder')).toBe('Mixed');
+        expect(wrapper.get('input[id$="-padding-Vertical"]').element.value).toBe('20');
+
+        const handle = mixed.element.nextElementSibling;
+        handle.dispatchEvent(
+            new PointerEvent('pointerdown', { pointerId: 1, button: 0, clientX: 15 })
+        );
+        handle.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 21 }));
+        handle.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }));
+        await wrapper.vm.$nextTick();
+        expect([settings.paddingLeft, settings.paddingRight]).toEqual([33, 33]);
+        wrapper.unmount();
+    });
+
+    it('keeps scene-controlled effect fields disabled', () => {
+        const { settings } = useSettings({ scene: SCENE_BROWSERBASE });
+        const wrapper = mount(TabPreview, {
+            props: { blocks: [], themes: ['github-dark'], settings },
+            global: { directives: { tooltip: {} } },
+        });
+        expect(wrapper.get('input[id$="-borderRadius"]').element.disabled).toBe(true);
+        expect(wrapper.get('input[id$="-scale"]').element.disabled).toBe(true);
+        expect(wrapper.get('input[id$="-opacity"]').element.disabled).toBe(true);
         wrapper.unmount();
     });
 
