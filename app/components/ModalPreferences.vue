@@ -153,22 +153,29 @@
                                     </SettingsRow>
 
                                     <SettingsRow label="Size">
-                                        <Input
-                                            min="1"
-                                            type="number"
-                                            v-model="preferences.editorFontSize"
-                                            class="w-20"
-                                        />
+                                        <InputAddon :icon="TypeIcon" class="w-20">
+                                            <Input
+                                                aria-label="Editor font size"
+                                                min="1"
+                                                type="number"
+                                                v-model="preferences.editorFontSize"
+                                            />
+                                        </InputAddon>
                                     </SettingsRow>
 
                                     <SettingsRow label="Line Height">
-                                        <Input
-                                            min="1"
-                                            step="0.1"
-                                            type="number"
-                                            v-model="preferences.editorLineHeight"
+                                        <InputAddon
+                                            :icon="AlignVerticalSpaceBetweenIcon"
                                             class="w-20"
-                                        />
+                                        >
+                                            <Input
+                                                aria-label="Editor line height"
+                                                min="1"
+                                                step="0.1"
+                                                type="number"
+                                                v-model="preferences.editorLineHeight"
+                                            />
+                                        </InputAddon>
                                     </SettingsRow>
 
                                     <SettingsRow label="Ligatures">
@@ -239,31 +246,40 @@
                                     </SettingsRow>
 
                                     <SettingsRow label="Size">
-                                        <Input
-                                            min="1"
-                                            type="number"
-                                            v-model="preferences.previewFontSize"
-                                            class="w-20"
-                                        />
+                                        <InputAddon :icon="TypeIcon" class="w-20">
+                                            <Input
+                                                aria-label="Preview font size"
+                                                min="1"
+                                                type="number"
+                                                v-model="preferences.previewFontSize"
+                                            />
+                                        </InputAddon>
                                     </SettingsRow>
 
                                     <SettingsRow label="Line Height">
-                                        <Input
-                                            min="0"
-                                            type="number"
-                                            v-model="preferences.previewLineHeight"
+                                        <InputAddon
+                                            :icon="AlignVerticalSpaceBetweenIcon"
                                             class="w-20"
-                                        />
+                                        >
+                                            <Input
+                                                aria-label="Preview line height"
+                                                min="0"
+                                                type="number"
+                                                v-model="preferences.previewLineHeight"
+                                            />
+                                        </InputAddon>
                                     </SettingsRow>
                                 </SettingsSection>
 
                                 <SettingsSection title="Focus">
                                     <SettingsRow label="Blur Strength">
-                                        <Input
-                                            type="number"
-                                            v-model="preferences.previewCodeBlurStrength"
-                                            class="w-20"
-                                        />
+                                        <InputAddon :icon="BlendIcon" class="w-20">
+                                            <Input
+                                                aria-label="Blur strength"
+                                                type="number"
+                                                v-model="preferences.previewCodeBlurStrength"
+                                            />
+                                        </InputAddon>
                                     </SettingsRow>
                                 </SettingsSection>
 
@@ -274,17 +290,25 @@
 
                                     <template v-if="preferences.previewLockToWindow">
                                         <SettingsRow label="Padding X">
-                                            <Input
-                                                v-model="preferences.previewLockToWindowPaddingX"
-                                                class="w-20"
-                                            />
+                                            <InputAddon :icon="MoveHorizontalIcon" class="w-20">
+                                                <Input
+                                                    aria-label="Horizontal fit padding"
+                                                    v-model="
+                                                        preferences.previewLockToWindowPaddingX
+                                                    "
+                                                />
+                                            </InputAddon>
                                         </SettingsRow>
 
                                         <SettingsRow label="Padding Y">
-                                            <Input
-                                                v-model="preferences.previewLockToWindowPaddingY"
-                                                class="w-20"
-                                            />
+                                            <InputAddon :icon="MoveVerticalIcon" class="w-20">
+                                                <Input
+                                                    aria-label="Vertical fit padding"
+                                                    v-model="
+                                                        preferences.previewLockToWindowPaddingY
+                                                    "
+                                                />
+                                            </InputAddon>
                                         </SettingsRow>
                                     </template>
                                 </SettingsSection>
@@ -295,19 +319,23 @@
                                         description="Add a width and height pair"
                                     >
                                         <div class="flex items-center gap-2">
-                                            <Input
-                                                min="1"
-                                                type="number"
-                                                v-model="customAspectRatioWidth"
-                                                class="w-16"
-                                            />
+                                            <InputAddon :icon="MoveHorizontalIcon" class="w-20">
+                                                <Input
+                                                    aria-label="Aspect ratio width"
+                                                    min="1"
+                                                    type="number"
+                                                    v-model="customAspectRatioWidth"
+                                                />
+                                            </InputAddon>
                                             <span class="text-xs text-zinc-400">:</span>
-                                            <Input
-                                                min="1"
-                                                type="number"
-                                                v-model="customAspectRatioHeight"
-                                                class="w-16"
-                                            />
+                                            <InputAddon :icon="MoveVerticalIcon" class="w-20">
+                                                <Input
+                                                    aria-label="Aspect ratio height"
+                                                    min="1"
+                                                    type="number"
+                                                    v-model="customAspectRatioHeight"
+                                                />
+                                            </InputAddon>
                                             <Button
                                                 size="icon-sm"
                                                 :disabled="!canAddCustomAspectRatio"
@@ -406,10 +434,12 @@
                                         </SettingsRow>
 
                                         <SettingsRow label="Username">
-                                            <Input
-                                                v-model="preferences.socialUsername"
-                                                class="w-28 sm:w-40"
-                                            />
+                                            <InputAddon :icon="AtSignIcon" class="w-28 sm:w-40">
+                                                <Input
+                                                    aria-label="Username"
+                                                    v-model="preferences.socialUsername"
+                                                />
+                                            </InputAddon>
                                         </SettingsRow>
 
                                         <SettingsRow label="Display Name">
@@ -509,15 +539,21 @@ import { orderBy } from 'lodash';
 import { storeToRefs } from 'pinia';
 import Draggable from 'vuedraggable';
 import {
+    AlignVerticalSpaceBetweenIcon,
+    AtSignIcon,
+    BlendIcon,
     CodeIcon,
-    EyeIcon,
-    ShareIcon,
     DownloadIcon,
+    EyeIcon,
+    MoonIcon,
+    MoveHorizontalIcon,
+    MoveVerticalIcon,
     PaletteIcon,
     PlusIcon,
+    ShareIcon,
     SunIcon,
-    MoonIcon,
     SunriseIcon,
+    TypeIcon,
     XIcon,
 } from 'lucide-vue-next';
 import useFonts from '@/composables/useFonts';

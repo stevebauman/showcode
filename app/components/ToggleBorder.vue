@@ -3,12 +3,14 @@
         <template #popover>
             <div class="property-fields">
                 <PropertyField label="Width" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="number"
-                        :model-value="borderWidth"
-                        @update:model-value="$emit('update:border-width', Number($event))"
-                    />
+                    <InputAddon :icon="RulerDimensionLineIcon">
+                        <Input
+                            :id="id"
+                            type="number"
+                            :model-value="borderWidth"
+                            @update:model-value="$emit('update:border-width', Number($event))"
+                        />
+                    </InputAddon>
                 </PropertyField>
                 <PropertyField label="Color" v-slot="{ id }">
                     <ButtonColorPicker
@@ -23,6 +25,8 @@
 </template>
 
 <script setup>
+import { RulerDimensionLineIcon } from 'lucide-vue-next';
+
 defineProps({
     borderColor: { type: Object, required: true },
     borderWidth: { type: [Number, String], required: true },

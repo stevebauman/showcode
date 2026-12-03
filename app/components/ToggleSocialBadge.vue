@@ -57,13 +57,15 @@
                     </Select>
                 </PropertyField>
                 <PropertyField label="Username" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="text"
-                        autocomplete="off"
-                        :model-value="socialUsername"
-                        @update:model-value="$emit('update:social-username', $event)"
-                    />
+                    <InputAddon :icon="AtSignIcon">
+                        <Input
+                            :id="id"
+                            type="text"
+                            autocomplete="off"
+                            :model-value="socialUsername"
+                            @update:model-value="$emit('update:social-username', $event)"
+                        />
+                    </InputAddon>
                 </PropertyField>
                 <PropertyField label="Display Name" v-slot="{ id }">
                     <Input
@@ -75,14 +77,18 @@
                     />
                 </PropertyField>
                 <PropertyField label="Radius" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="number"
-                        min="0"
-                        max="25"
-                        :model-value="socialBorderRadius"
-                        @update:model-value="$emit('update:social-border-radius', Number($event))"
-                    />
+                    <InputAddon :icon="SquareRoundCornerIcon">
+                        <Input
+                            :id="id"
+                            type="number"
+                            min="0"
+                            max="25"
+                            :model-value="socialBorderRadius"
+                            @update:model-value="
+                                $emit('update:social-border-radius', Number($event))
+                            "
+                        />
+                    </InputAddon>
                 </PropertyField>
             </div>
         </template>
@@ -90,6 +96,8 @@
 </template>
 
 <script setup>
+import { AtSignIcon, SquareRoundCornerIcon } from 'lucide-vue-next';
+
 import useSocials from '@/composables/useSocials';
 
 defineProps({

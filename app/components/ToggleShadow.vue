@@ -16,40 +16,48 @@
                 <div class="grid grid-cols-2 gap-2">
                     <label class="property-diagram-field !text-left">
                         Horizontal offset
-                        <Input
-                            type="number"
-                            aria-label="Horizontal shadow offset"
-                            :model-value="shadowX"
-                            @update:model-value="$emit('update:shadow-x', Number($event))"
-                        />
+                        <InputAddon :icon="MoveHorizontalIcon">
+                            <Input
+                                type="number"
+                                aria-label="Horizontal shadow offset"
+                                :model-value="shadowX"
+                                @update:model-value="$emit('update:shadow-x', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                     <label class="property-diagram-field !text-left">
                         Vertical offset
-                        <Input
-                            type="number"
-                            aria-label="Vertical shadow offset"
-                            :model-value="shadowY"
-                            @update:model-value="$emit('update:shadow-y', Number($event))"
-                        />
+                        <InputAddon :icon="MoveVerticalIcon">
+                            <Input
+                                type="number"
+                                aria-label="Vertical shadow offset"
+                                :model-value="shadowY"
+                                @update:model-value="$emit('update:shadow-y', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="property-diagram-field !text-left">
                         Blur
-                        <Input
-                            type="number"
-                            min="0"
-                            :model-value="shadowBlur"
-                            @update:model-value="$emit('update:shadow-blur', Number($event))"
-                        />
+                        <InputAddon :icon="BlendIcon">
+                            <Input
+                                type="number"
+                                min="0"
+                                :model-value="shadowBlur"
+                                @update:model-value="$emit('update:shadow-blur', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                     <label class="property-diagram-field !text-left">
                         Spread
-                        <Input
-                            type="number"
-                            :model-value="shadowSpread"
-                            @update:model-value="$emit('update:shadow-spread', Number($event))"
-                        />
+                        <InputAddon :icon="ExpandIcon">
+                            <Input
+                                type="number"
+                                :model-value="shadowSpread"
+                                @update:model-value="$emit('update:shadow-spread', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                 </div>
                 <PropertyField label="Color" v-slot="{ id }">
@@ -65,6 +73,8 @@
 </template>
 
 <script setup>
+import { BlendIcon, ExpandIcon, MoveHorizontalIcon, MoveVerticalIcon } from 'lucide-vue-next';
+
 defineProps({
     shadowColor: { type: Object, required: true },
     shadowX: { type: [Number, String], required: true },

@@ -20,13 +20,14 @@
             <div class="inspector-field">
                 <Label :for="`${id}-fontSize`">Font Size</Label>
 
-                <Input
-                    :id="`${id}-fontSize`"
-                    min="1"
-                    class="w-20"
-                    type="number"
-                    v-model="localSettings.fontSize"
-                />
+                <InputAddon :icon="TypeIcon" class="w-20">
+                    <Input
+                        :id="`${id}-fontSize`"
+                        min="1"
+                        type="number"
+                        v-model="localSettings.fontSize"
+                    />
+                </InputAddon>
             </div>
 
             <div class="inspector-field">
@@ -51,13 +52,14 @@
             <div class="inspector-field">
                 <Label :for="`${id}-lineHeight`">Line Height</Label>
 
-                <Input
-                    :id="`${id}-lineHeight`"
-                    min="0"
-                    class="w-20"
-                    type="number"
-                    v-model="localSettings.lineHeight"
-                />
+                <InputAddon :icon="AlignVerticalSpaceBetweenIcon" class="w-20">
+                    <Input
+                        :id="`${id}-lineHeight`"
+                        min="0"
+                        type="number"
+                        v-model="localSettings.lineHeight"
+                    />
+                </InputAddon>
             </div>
         </section>
 
@@ -440,6 +442,8 @@
 </template>
 
 <script setup>
+import { AlignVerticalSpaceBetweenIcon, TypeIcon } from 'lucide-vue-next';
+
 import useFonts from '@/composables/useFonts';
 import useSettings from '@/composables/useSettings';
 import { cn, formControlGroupFocusClasses } from '@/lib/utils';

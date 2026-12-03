@@ -32,13 +32,15 @@
         >
             <div class="flex min-h-0 flex-col overflow-hidden">
                 <div class="shrink-0 p-1">
-                    <Input
-                        ref="searchInput"
-                        v-model="search"
-                        :placeholder="placeholder"
-                        class="border-0"
-                        @keydown="handleSearchKeydown"
-                    />
+                    <InputAddon :icon="SearchIcon">
+                        <Input
+                            ref="searchInput"
+                            v-model="search"
+                            :placeholder="placeholder"
+                            class="border-0"
+                            @keydown="handleSearchKeydown"
+                        />
+                    </InputAddon>
                 </div>
 
                 <div class="ui-menu-separator" role="separator" />
@@ -77,7 +79,7 @@
 </template>
 
 <script setup>
-import { CheckIcon, ChevronsUpDownIcon } from 'lucide-vue-next';
+import { CheckIcon, ChevronsUpDownIcon, SearchIcon } from 'lucide-vue-next';
 import { computed, nextTick, ref, watch } from 'vue';
 import { Popover as UiPopover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn, formControlFocusClasses } from '@/lib/utils';
