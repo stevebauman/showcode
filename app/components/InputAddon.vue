@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 
 const props = defineProps({
     icon: { type: [Object, Function], required: true },
+    dragStartValue: { type: Number, required: false },
     class: { type: null, required: false },
 });
 
@@ -59,6 +60,10 @@ function adjustValue(event) {
     if (input.disabled || input.readOnly) return;
 
     const previousValue = input.value;
+    if (input.value === '' && props.dragStartValue != null) {
+        input.valueAsNumber = props.dragStartValue;
+    }
+
     if (steps > 0) {
         input.stepUp(steps);
     } else {

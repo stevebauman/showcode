@@ -97,7 +97,10 @@ export default function () {
      * @returns {Store}
      */
     function startProjectFromScratch(project) {
-        project.$patch((state) => (state.tab.kind = 'project'));
+        project.$patch((state) => {
+            state.tab.kind = 'project';
+            state.settings.paddingLocked = false;
+        });
 
         return project;
     }

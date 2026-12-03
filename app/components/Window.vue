@@ -162,13 +162,9 @@
                 v-for="({ lines, added, removed, focused }, index) in blocks"
                 :key="index"
                 :style="{
-                    paddingTop: `${
-                        settings.showHeader && settings.paddingLocked && !sceneSelected
-                            ? padding('top') / 2
-                            : padding('top')
-                    }px`,
+                    paddingTop: `${padding.top}px`,
                     borderColor: borderColor,
-                    paddingBottom: `${padding('bottom')}px`,
+                    paddingBottom: `${padding.bottom}px`,
                 }"
             >
                 <Code
@@ -1043,7 +1039,8 @@
 <script setup>
 import chroma from 'chroma-js';
 import useFonts from '@/composables/useFonts';
-import { get, merge, cloneDeep, capitalize } from 'lodash';
+import { get, merge, cloneDeep } from 'lodash';
+import { windowPadding } from '@/lib/windowPadding';
 import { ref, watch, nextTick, computed, onMounted, onBeforeUnmount } from 'vue';
 
 const props = defineProps({
@@ -1233,8 +1230,8 @@ const fontColor = computed(() => {
 const codeAttributes = computed(() => {
     return merge(cloneDeep(fontAttributes.value), {
         style: {
-            paddingLeft: `${padding('left')}px`,
-            paddingRight: `${padding('right')}px`,
+            paddingLeft: `${padding.value.left}px`,
+            paddingRight: `${padding.value.right}px`,
         },
     });
 });
@@ -1739,10 +1736,7 @@ const borderColorRgba = computed(() => {
     ].join(', ');
 });
 
-const padding = (side) =>
-    props.settings.paddingLocked
-        ? props.settings.padding
-        : get(props.settings, `padding${capitalize(side)}`);
+const padding = computed(() => windowPadding(props.settings));
 
 const shineWidth = computed(() => `${props.settings.shineWidth}%`);
 const shineHeight = computed(() => props.settings.shineHeight);
