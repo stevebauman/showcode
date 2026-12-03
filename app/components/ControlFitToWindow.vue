@@ -60,20 +60,28 @@
             </div>
             <div class="property-fields">
                 <PropertyField label="Horizontal" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="number"
-                        :model-value="lockWindowPaddingX"
-                        @update:model-value="$emit('update:lock-window-padding-x', Number($event))"
-                    />
+                    <InputAddon :icon="MoveHorizontalIcon">
+                        <Input
+                            :id="id"
+                            type="number"
+                            :model-value="lockWindowPaddingX"
+                            @update:model-value="
+                                $emit('update:lock-window-padding-x', Number($event))
+                            "
+                        />
+                    </InputAddon>
                 </PropertyField>
                 <PropertyField label="Vertical" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="number"
-                        :model-value="lockWindowPaddingY"
-                        @update:model-value="$emit('update:lock-window-padding-y', Number($event))"
-                    />
+                    <InputAddon :icon="MoveVerticalIcon">
+                        <Input
+                            :id="id"
+                            type="number"
+                            :model-value="lockWindowPaddingY"
+                            @update:model-value="
+                                $emit('update:lock-window-padding-y', Number($event))
+                            "
+                        />
+                    </InputAddon>
                 </PropertyField>
             </div>
         </PopoverPanel>

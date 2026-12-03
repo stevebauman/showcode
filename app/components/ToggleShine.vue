@@ -40,33 +40,41 @@
                 <div class="grid grid-cols-2 gap-2">
                     <label class="property-diagram-field !text-left">
                         Width %
-                        <Input
-                            type="number"
-                            min="0"
-                            :model-value="shineWidth"
-                            @update:model-value="$emit('update:shine-width', Number($event))"
-                        />
+                        <InputAddon :icon="MoveHorizontalIcon">
+                            <Input
+                                type="number"
+                                min="0"
+                                :model-value="shineWidth"
+                                @update:model-value="$emit('update:shine-width', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                     <label class="property-diagram-field !text-left">
                         Fade height
-                        <Input
-                            type="number"
-                            min="0"
-                            :model-value="shineHeight"
-                            @update:model-value="$emit('update:shine-height', Number($event))"
-                        />
+                        <InputAddon :icon="MoveVerticalIcon">
+                            <Input
+                                type="number"
+                                min="0"
+                                :model-value="shineHeight"
+                                @update:model-value="$emit('update:shine-height', Number($event))"
+                            />
+                        </InputAddon>
                     </label>
                 </div>
                 <PropertyField label="Opacity" v-slot="{ id }">
-                    <Input
-                        :id="id"
-                        type="number"
-                        min="0"
-                        max="10"
-                        step="1"
-                        :model-value="Math.round(shineOpacity * 100)"
-                        @update:model-value="$emit('update:shine-opacity', Number($event) / 100)"
-                    />
+                    <InputAddon :icon="ContrastIcon">
+                        <Input
+                            :id="id"
+                            type="number"
+                            min="0"
+                            max="10"
+                            step="1"
+                            :model-value="Math.round(shineOpacity * 100)"
+                            @update:model-value="
+                                $emit('update:shine-opacity', Number($event) / 100)
+                            "
+                        />
+                    </InputAddon>
                     <span class="text-ui-muted text-xs">%</span>
                 </PropertyField>
             </div>
@@ -75,6 +83,8 @@
 </template>
 
 <script setup>
+import { ContrastIcon, MoveHorizontalIcon, MoveVerticalIcon } from 'lucide-vue-next';
+
 import { useId } from 'vue';
 
 const gradientId = useId();
