@@ -1,4 +1,5 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import useLanguages from '@/composables/useLanguages';
 
 export default defineNuxtPlugin(() => {
     const worker = new Worker(new URL('../workers/shiki.worker.js', import.meta.url), {
@@ -6,7 +7,9 @@ export default defineNuxtPlugin(() => {
     });
 
     const pending = new Map();
-    const allLanguageIds = ref([]);
+    const allLanguages = ref([]);
+    const { options } = useLanguages();
+    const languageOptions = computed(() => options(allLanguages.value));
     const allThemeIds = ref([]);
     let requestId = 0;
     let failure = null;
@@ -50,7 +53,7 @@ export default defineNuxtPlugin(() => {
     }
 
     const ready = send('initialize').then(({ languages, themes }) => {
-        allLanguageIds.value = languages;
+        allLanguages.value = languages;
         allThemeIds.value = themes;
     });
 
@@ -58,7 +61,8 @@ export default defineNuxtPlugin(() => {
         provide: {
             shiki: {
                 ready,
-                languages: () => allLanguageIds.value,
+                languages: () => allLanguages.value.map(({ id }) => id),
+                languageOptions: () => languageOptions.value,
                 themes: () => allThemeIds.value,
                 async tokenizeBlocks(payload) {
                     await ready;

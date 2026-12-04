@@ -15,8 +15,8 @@ async function initialize() {
         });
 
         const languages = bundledLanguagesInfo
-            .map(({ id }) => id)
-            .filter((id) => !['php-html', 'html-derivative'].includes(id));
+            .filter(({ id }) => !['php-html', 'html-derivative'].includes(id))
+            .map(({ id, name, aliases = [] }) => ({ id, name, aliases }));
 
         const bundledThemes = bundledThemesInfo
             .map(({ id }) => id)

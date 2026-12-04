@@ -16,11 +16,18 @@ describe('Shiki worker client', () => {
         } = shikiPlugin();
         worker.dispatchEvent(
             new MessageEvent('message', {
-                data: { id: 1, result: { languages: ['php'], themes: ['github-dark'] } },
+                data: {
+                    id: 1,
+                    result: {
+                        languages: [{ id: 'php', name: 'PHP', aliases: [] }],
+                        themes: ['github-dark'],
+                    },
+                },
             })
         );
         await shiki.ready;
         expect(shiki.languages()).toEqual(['php']);
+        expect(shiki.languageOptions()).toEqual([{ value: 'php', label: 'PHP', aliases: ['php'] }]);
         const first = shiki.tokenizeBlocks({ theme: 'github-dark', blocks: [] });
         const second = shiki.tokenizeBlocks({ theme: 'github-light', blocks: [] });
         await Promise.resolve();
