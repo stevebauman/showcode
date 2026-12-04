@@ -4,7 +4,7 @@
             <button
                 type="button"
                 :aria-label="buttonAriaLabel"
-                :title="modelValue"
+                :title="selectedLabel"
                 :class="
                     cn(
                         'ui-field rounded-control flex h-7 items-center justify-between border px-2 py-1 text-start text-xs disabled:cursor-not-allowed disabled:opacity-50',
@@ -13,7 +13,7 @@
                     )
                 "
             >
-                <span class="truncate">{{ modelValue }}</span>
+                <span class="truncate">{{ selectedLabel }}</span>
                 <ChevronsUpDownIcon class="ml-2 size-3 shrink-0 opacity-50" />
             </button>
         </PopoverTrigger>
@@ -49,20 +49,20 @@
                     <div class="p-1">
                         <button
                             v-for="option in filteredOptions"
-                            :key="option"
+                            :key="option.value"
                             type="button"
                             :data-active-searchable-select-option="
-                                activeOption === option ? 'true' : undefined
+                                activeOption === option.value ? 'true' : undefined
                             "
                             class="ui-menu-item relative flex w-full items-center py-1 pr-2 pl-6 text-left text-xs"
-                            @mouseenter="activeOption = option"
-                            @click="selectOption(option)"
+                            @mouseenter="activeOption = option.value"
+                            @click="selectOption(option.value)"
                         >
                             <CheckIcon
-                                v-if="option === modelValue"
+                                v-if="option.value === selectedOption?.value"
                                 class="absolute left-2 size-4"
                             />
-                            <span class="truncate">{{ option }}</span>
+                            <span class="truncate">{{ option.label }}</span>
                         </button>
 
                         <div
@@ -103,6 +103,13 @@ const searchInput = ref(null);
 const optionsScrollArea = ref(null);
 const activeOption = ref(null);
 
+const selectedOption = computed(
+    () =>
+        props.options.find((option) => option.value === props.modelValue) ??
+        props.options.find((option) => option.aliases.includes(props.modelValue))
+);
+const selectedLabel = computed(() => selectedOption.value?.label ?? props.modelValue);
+
 const filteredOptions = computed(() => {
     const query = search.value.trim().toLowerCase();
 
@@ -110,18 +117,31 @@ const filteredOptions = computed(() => {
         return props.options;
     }
 
-    return props.options.filter((option) => option.toLowerCase().includes(query));
+    const exact = [];
+    const partial = [];
+
+    for (const option of props.options) {
+        const terms = [option.label, option.value, ...option.aliases].map((term) =>
+            term.toLowerCase()
+        );
+
+        if (terms.includes(query)) {
+            exact.push(option);
+        } else if (terms.some((term) => term.includes(query))) {
+            partial.push(option);
+        }
+    }
+
+    return [...exact, ...partial];
 });
 
-function selectOption(option) {
-    emit('update:modelValue', option);
+function selectOption(value) {
+    emit('update:modelValue', value);
     open.value = false;
 }
 
 function activateCurrentOption() {
-    activeOption.value = filteredOptions.value.includes(props.modelValue)
-        ? props.modelValue
-        : filteredOptions.value[0];
+    activeOption.value = selectedOption.value?.value ?? filteredOptions.value[0]?.value;
 }
 
 function moveActiveOption(direction) {
@@ -130,14 +150,16 @@ function moveActiveOption(direction) {
         return;
     }
 
-    const currentIndex = filteredOptions.value.indexOf(activeOption.value);
+    const currentIndex = filteredOptions.value.findIndex(
+        (option) => option.value === activeOption.value
+    );
     const fallbackIndex = direction > 0 ? -1 : 0;
     const nextIndex = (currentIndex === -1 ? fallbackIndex : currentIndex) + direction;
 
     activeOption.value =
         filteredOptions.value[
             (nextIndex + filteredOptions.value.length) % filteredOptions.value.length
-        ];
+        ].value;
 }
 
 function handleSearchKeydown(event) {
@@ -189,9 +211,9 @@ watch(filteredOptions, () => {
         return;
     }
 
-    if (!filteredOptions.value.includes(activeOption.value)) {
-        activateCurrentOption();
-    }
+    activeOption.value = search.value.trim()
+        ? filteredOptions.value[0]?.value
+        : (selectedOption.value?.value ?? filteredOptions.value[0]?.value);
 });
 
 watch(activeOption, async () => {

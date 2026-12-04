@@ -1,22 +1,21 @@
-import { orderBy } from 'lodash';
+import { invert } from 'lodash';
 
 const languageAliases = {
     bash: 'shellscript',
     dockerfile: 'docker',
 };
 
+const editorLanguageIds = invert(languageAliases);
+
 export default function () {
     function options(languages = []) {
-        return orderBy(
-            languages.map((language) => {
-                return (
-                    {
-                        docker: 'dockerfile',
-                        shellscript: 'bash',
-                    }[language] ?? language
-                );
-            })
-        );
+        return languages
+            .map(({ id, name, aliases = [] }) => ({
+                value: editorLanguageIds[id] ?? id,
+                label: name,
+                aliases: [id, ...aliases],
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, 'en'));
     }
 
     function highlightLanguage(language) {

@@ -56,6 +56,9 @@ describe('Editor', () => {
     });
 
     it('shows the language, settings, and add controls in a compact dock', async () => {
+        vi.spyOn(useNuxtApp().$shiki, 'languageOptions').mockReturnValue([
+            { value: 'php', label: 'PHP', aliases: ['php'] },
+        ]);
         const wrapper = mount(Editor, {
             props: { id: 'first', language: 'php' },
             global: { stubs: { Monaco: MonacoStub }, directives: { tooltip: {} } },
@@ -64,7 +67,7 @@ describe('Editor', () => {
 
         const dock = wrapper.get('[aria-label="Editor tools"]');
         expect(dock.findAll('button')).toHaveLength(3);
-        expect(dock.get('[aria-label="Code language"]').text()).toBe('php');
+        expect(dock.get('[aria-label="Code language"]').text()).toBe('PHP');
         expect(dock.get('[aria-label="Editor settings"]').exists()).toBe(true);
         expect(wrapper.find('.workspace-statusbar').exists()).toBe(false);
 
@@ -73,10 +76,13 @@ describe('Editor', () => {
         wrapper.unmount();
     });
 
-    it('searches languages from the upward-opening dropdown', async () => {
-        vi.spyOn(useNuxtApp().$shiki, 'languages').mockReturnValue(['php', 'javascript']);
+    it('prioritizes an exact alias and emits the saved language id', async () => {
+        vi.spyOn(useNuxtApp().$shiki, 'languageOptions').mockReturnValue([
+            { value: 'json', label: 'JSON', aliases: ['json'] },
+            { value: 'javascript', label: 'JavaScript', aliases: ['js', 'mjs'] },
+        ]);
         const wrapper = mount(Editor, {
-            props: { id: 'first', language: 'php' },
+            props: { id: 'first', language: 'json' },
             attachTo: document.body,
             global: { stubs: { Monaco: MonacoStub }, directives: { tooltip: {} } },
         });
@@ -87,7 +93,10 @@ describe('Editor', () => {
         const search = new DOMWrapper(
             document.querySelector('[placeholder="Search languages..."]')
         );
-        await search.setValue('javascript');
+        await search.setValue('JS');
+        expect(
+            document.querySelector('[data-active-searchable-select-option]').textContent.trim()
+        ).toBe('JavaScript');
         await search.trigger('keydown', { key: 'Enter' });
         await flushPromises();
 

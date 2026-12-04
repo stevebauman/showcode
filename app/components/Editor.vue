@@ -210,7 +210,6 @@ defineEmits([
 
 const { orientation, language } = toRefs(props);
 const { $bus, $shiki } = useNuxtApp();
-const { options: languageOptions } = useLanguages();
 
 const root = ref(null);
 const monaco = ref(null);
@@ -231,7 +230,7 @@ defineExpose({
     focusToggle: () => hideButton.value?.$el?.focus({ preventScroll: true }),
 });
 
-const languages = computed(() => languageOptions($shiki.languages()));
+const languages = computed(() => $shiki.languageOptions());
 const landscape = computed(() => ['left', 'right'].includes(orientation.value));
 
 const languageAlias = computed(

@@ -37,20 +37,14 @@
                             <TabsContent value="editor" class="mt-0 space-y-4">
                                 <SettingsSection title="Language & Position">
                                     <SettingsRow label="Default Language">
-                                        <Select v-model="preferences.editorLanguage">
-                                            <SelectTrigger class="w-28 sm:w-40">
-                                                <SelectValue />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem
-                                                    v-for="lang in languages"
-                                                    :key="lang"
-                                                    :value="lang"
-                                                >
-                                                    {{ lang }}
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
+                                        <SearchableSelect
+                                            v-model="preferences.editorLanguage"
+                                            :options="languages"
+                                            button-aria-label="Default Language"
+                                            placeholder="Search languages..."
+                                            empty-text="No languages found."
+                                            class="w-28 sm:w-40"
+                                        />
                                     </SettingsRow>
 
                                     <SettingsRow label="Panel Position">
@@ -571,7 +565,6 @@ defineProps({
 defineEmits(['update:modelValue']);
 
 const { $shiki } = useNuxtApp();
-const { options: languageOptions } = useLanguages();
 const activeTab = ref('editor');
 const isAutoColorScheme = ref(null);
 const customAspectRatioWidth = ref('');
@@ -581,7 +574,7 @@ const { types: socialTypes, positions: socialPositions } = useSocials();
 
 const { fontFamilies } = useFonts();
 
-const languages = computed(() => languageOptions($shiki.languages()));
+const languages = computed(() => $shiki.languageOptions());
 
 const tabs = [
     { value: 'editor', label: 'Editor', icon: CodeIcon },
