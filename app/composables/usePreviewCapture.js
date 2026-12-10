@@ -3,6 +3,16 @@ import { nextTick, onActivated, onDeactivated, onMounted, onScopeDispose, toValu
 
 let htmlToImagePromise;
 
+export async function captureImage(element, method, pixelRatio) {
+    htmlToImagePromise ??= import('html-to-image');
+    const htmlToImage = await htmlToImagePromise;
+
+    return htmlToImage[method](element, {
+        pixelRatio,
+        filter: (node) => !node.dataset || !Object.hasOwn(node.dataset, 'hide'),
+    });
+}
+
 export default function (canvas, { prepare, onThumbnail }) {
     let idle = null;
     let idleType = null;
@@ -23,8 +33,6 @@ export default function (canvas, { prepare, onThumbnail }) {
 
     async function renderImage(method, pixelRatio) {
         cancel();
-        htmlToImagePromise ??= import('html-to-image');
-        const htmlToImage = await htmlToImagePromise;
         await nextTick();
         await prepare();
         await nextTick();
@@ -35,10 +43,7 @@ export default function (canvas, { prepare, onThumbnail }) {
         const element = component?.captureElement ?? component?.$el;
         if (!element?.isConnected) return {};
 
-        const image = await htmlToImage[method](element, {
-            pixelRatio,
-            filter: (node) => !node.dataset || !Object.hasOwn(node.dataset, 'hide'),
-        });
+        const image = await captureImage(element, method, pixelRatio);
         return { image, revision: current };
     }
 
