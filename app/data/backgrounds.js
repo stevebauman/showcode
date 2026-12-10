@@ -1,6 +1,6 @@
-import PestBlack from '../assets/img/pest-black.png';
-import PestWhite from '../assets/img/pest-white.png';
-import TailwindBeams from '../assets/img/tailwind-beams.png';
+const PestBlack = new URL('../assets/img/pest-black.png', import.meta.url).href;
+const PestWhite = new URL('../assets/img/pest-white.png', import.meta.url).href;
+const TailwindBeams = new URL('../assets/img/tailwind-beams.png', import.meta.url).href;
 
 export default [
     {

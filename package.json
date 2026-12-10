@@ -15,7 +15,7 @@
         "dev": "nuxt dev",
         "fetch-themes": "npx tsx scripts/themes/fetch.ts",
         "format": "prettier --write 'app/**/*.{vue,js,ts}'",
-        "generate": "nuxt generate",
+        "generate": "nuxt generate && node scripts/mcp/export-options.mjs",
         "preview": "nuxt preview",
         "test": "vitest",
         "release:import": "node scripts/releases/import.mjs",

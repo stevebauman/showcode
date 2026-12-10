@@ -1,4 +1,5 @@
-import { bundledLanguagesInfo, bundledThemesInfo, createHighlighter } from 'shiki';
+import { createHighlighter } from 'shiki';
+import { shikiLanguages, shikiThemes } from '../lib/shikiCatalog.js';
 
 let highlighter = null;
 let initialization = null;
@@ -14,21 +15,13 @@ async function initialize() {
             langs: ['html', 'xml', 'sql', 'javascript', 'json', 'css', 'php'],
         });
 
-        const languages = bundledLanguagesInfo
-            .filter(({ id }) => !['php-html', 'html-derivative'].includes(id))
-            .map(({ id, name, aliases = [] }) => ({ id, name, aliases }));
-
-        const bundledThemes = bundledThemesInfo
-            .map(({ id }) => id)
-            .filter((theme) => !theme.includes('css-variables'));
-
         const customThemes = await fetch('/shiki/themes/all.json')
             .then((response) => (response.ok ? response.json() : []))
             .catch(() => []);
 
         return {
-            languages,
-            themes: [...new Set([...bundledThemes, ...customThemes])].sort(),
+            languages: shikiLanguages,
+            themes: shikiThemes(customThemes),
         };
     })();
 
