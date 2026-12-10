@@ -1,11 +1,11 @@
-import { invert } from 'lodash';
+import lodash from 'lodash';
 
 const languageAliases = {
     bash: 'shellscript',
     dockerfile: 'docker',
 };
 
-const editorLanguageIds = invert(languageAliases);
+const editorLanguageIds = lodash.invert(languageAliases);
 
 export default function () {
     function options(languages = []) {

@@ -3,24 +3,17 @@
 </template>
 
 <script setup>
-import { startCase } from 'lodash';
 import { onMounted, ref } from 'vue';
-import { BUILT_IN_FONTS } from '@/composables/useFonts';
 import useScenes from '@/composables/useScenes';
 import useSettings from '@/composables/useSettings';
-import backgrounds from '@/data/backgrounds';
 import { captureImage } from '@/composables/usePreviewCapture';
+import { builtInOptions, formatLanguages, formatThemes } from '@/lib/renderOptionCatalog';
 
 const { $shiki } = useNuxtApp();
 const { settings } = useSettings();
-const { scenes, applyScene } = useScenes();
+const { applyScene } = useScenes();
 const canvas = ref(null);
 
-const builtInOptions = {
-    backgrounds: backgrounds.map(({ id }) => ({ id, label: startCase(id) })),
-    fonts: BUILT_IN_FONTS.map(({ name: id, title: label }) => ({ id, label })),
-    scenes: scenes.map(({ id, title: label }) => ({ id, label })),
-};
 const assetKinds = {
     background: 'backgrounds',
     fontFamily: 'fonts',
@@ -141,14 +134,10 @@ async function listOptions({ kind }) {
     await $shiki.ready;
 
     if (kind === 'themes') {
-        return $shiki.themes().map((id) => ({ id, label: startCase(id) }));
+        return formatThemes($shiki.themes());
     }
 
-    return $shiki.languageOptions().map(({ value: id, label, aliases }) => ({
-        id,
-        label,
-        aliases: [...new Set(aliases)].filter((alias) => alias !== id),
-    }));
+    return formatLanguages($shiki.languageOptions());
 }
 
 onMounted(async () => {
