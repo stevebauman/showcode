@@ -1,7 +1,7 @@
 import { startsWith } from 'lodash';
 import { onMounted, ref } from 'vue';
 
-const BUILT_IN_FONTS = [
+export const BUILT_IN_FONTS = [
     {
         group: 'Built-In',
         title: 'Default',
