@@ -35,7 +35,7 @@ export default defineNuxtConfig({
         'pages:extend'(pages) {
             if (process.env.IS_DESKTOP === 'true') return;
 
-            const index = pages.findIndex(({ path }) => path === '/mcp-render');
+            const index = pages.findIndex(({ path }) => path === '/desktop/generator');
             if (index !== -1) pages.splice(index, 1);
         },
     },
@@ -43,7 +43,7 @@ export default defineNuxtConfig({
     routeRules: {
         '/': { ssr: false, prerender: true, ogImage: false },
         ...(process.env.IS_DESKTOP === 'true'
-            ? { '/mcp-render': { ssr: false, prerender: true, ogImage: false } }
+            ? { '/desktop/generator': { ssr: false, prerender: true, ogImage: false } }
             : {}),
         '/generator': { ssr: false, ogImage: false },
         '/download': { prerender: true, ogImage: false },
