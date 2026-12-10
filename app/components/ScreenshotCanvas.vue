@@ -6,7 +6,7 @@
         :height="Number(settings.height)"
         :position="settings.position"
         :aspect-ratio="settings.aspectRatio"
-        :background="settings.background"
+        :background="settings.backgroundColor ? 'solid' : settings.background"
         :background-attributes="backgroundAttrs"
         :scene="settings.scene"
         :theme-type="windowSettings.themeType"
@@ -43,9 +43,17 @@ const canvas = ref(null);
 const pane = ref(null);
 const highlighted = shallowRef(null);
 
-const backgroundAttrs = computed(() =>
-    props.settings.background === 'transparent' ? {} : getBackgroundAttrs(props.settings.background)
-);
+const backgroundAttrs = computed(() => {
+    if (props.settings.backgroundColor) {
+        const { red, green, blue, alpha } = props.settings.backgroundColor;
+
+        return { style: { backgroundColor: `rgba(${red}, ${green}, ${blue}, ${alpha})` } };
+    }
+
+    return props.settings.background === 'transparent'
+        ? {}
+        : getBackgroundAttrs(props.settings.background);
+});
 
 const windowSettings = computed(() => ({
     ...props.settings,
